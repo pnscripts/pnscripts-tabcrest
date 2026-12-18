@@ -2,7 +2,7 @@
 Contributors: pnscripts
 Tags: product tabs, woocommerce tabs, custom tabs, faq, tab manager
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 1.0.5
 License: GPLv2 or later
