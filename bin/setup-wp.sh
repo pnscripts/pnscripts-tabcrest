@@ -23,6 +23,21 @@ if [ ! -f "$WP_CLI" ]; then
 fi
 wp() { php -d memory_limit=1G "$WP_CLI" --path="$WP_DIR" --skip-themes=false "$@"; }
 
+# Activates a plugin and proves it: on a fresh site the first request after WooCommerce's own activation can
+# end without activating anything and without an error (seen with WordPress 7.2 + WooCommerce 11.x, which left
+# YIKES inactive and the import tests failing). Retry, then fail loudly if it is still not active.
+activate_plugin() { # $1 slug
+	local try
+	for try in 1 2 3; do
+		wp plugin activate "$1" --quiet || true
+		if wp plugin is-active "$1"; then
+			return 0
+		fi
+	done
+	echo "Could not activate plugin $1" >&2
+	exit 1
+}
+
 fetch_zip() { # $1 url, $2 target dir (parent)
 	local tmp
 	tmp="$(mktemp -d)"
@@ -97,14 +112,14 @@ fi
 ln -sfn "$ROOT" "$WP_DIR/wp-content/plugins/$SLUG"
 
 wp theme activate storefront --quiet
-wp plugin activate woocommerce --quiet
+activate_plugin woocommerce
 wp option update woocommerce_coming_soon no --quiet || true
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json --quiet || true
 wp rewrite structure '/%postname%/' --quiet
 if [ "${WITH_YIKES:-1}" = "1" ]; then
-	wp plugin activate yikes-inc-easy-custom-woocommerce-product-tabs --quiet
+	activate_plugin yikes-inc-easy-custom-woocommerce-product-tabs
 fi
-if [ "${SKIP_PLUGIN:-0}" != "1" ]; then wp plugin activate "$SLUG" --quiet; fi
+if [ "${SKIP_PLUGIN:-0}" != "1" ]; then activate_plugin "$SLUG"; fi
 
 # Pristine copy for the integration tests (they run on a throw-away copy of it).
 cp "$WP_DIR/wp-content/database/.ht.sqlite" "$WP_DIR/wp-content/database/clean.sqlite"

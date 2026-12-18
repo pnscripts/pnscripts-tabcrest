@@ -132,7 +132,11 @@ final class AdminTest extends IntegrationTestCase {
 		$panel->save( wc_get_product( $id ) );
 		$tabs = $this->plugin->product_tabs->tabs( $id );
 		$this->assertSame( 'T', $tabs[0]['title'] );
-		$this->assertSame( '<p>ok</p>alert(1)', $tabs[0]['content'] );
+		// What core's own kses leaves of this markup differs by WordPress version (older cores keep the script's
+		// text as plain text, 7.2 drops it), so compare with core's filter and assert the security property.
+		$this->assertSame( wp_kses_post( '<p>ok</p><script>alert(1)</script>' ), $tabs[0]['content'] );
+		$this->assertStringStartsWith( '<p>ok</p>', $tabs[0]['content'] );
+		$this->assertStringNotContainsString( '<script', $tabs[0]['content'] );
 	}
 
 	public function test_global_tab_meta_box_save(): void {

@@ -5,7 +5,7 @@ optional FAQPage schema, a manager for the default Description / Additional info
 one-click importer from **Custom Product Tabs for WooCommerce by YIKES** (80,000+ installs, last release 2025-04).
 
 - WordPress.org slug / text domain: `pnscripts-tabcrest` (not submitted yet; 1.0.0–1.0.2 were PN Scripts Product Tabs / `pnscripts-product-tabs` on GitHub)
-- Requires PHP 8.1+, WordPress 6.5+, WooCommerce 9.0+; tested with WordPress 7.1.2 and WooCommerce 11.1.2
+- Requires PHP 8.1+, WordPress 6.5+, WooCommerce 9.0+; tested with WordPress 7.2 and WooCommerce 11.4
 - Licence: GPL-2.0-or-later. Copyright © 2026 ПН СКРИПТС ЕООД (PN Scripts)
 
 ## Features (all free)
