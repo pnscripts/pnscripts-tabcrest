@@ -7,6 +7,6 @@
     "screenshots": "node bin/screenshots.mjs"
   },
   "devDependencies": {
-    "puppeteer-core": "^26.1.0"
+    "puppeteer-core": "^26.3.0"
   }
 }
