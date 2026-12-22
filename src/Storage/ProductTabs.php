@@ -98,12 +98,16 @@ final class ProductTabs {
 
 	/**
 	 * Write or delete one meta value. Slashes are added because update_post_meta() unslashes.
+	 * An id that cannot be a post (zero or negative) is ignored, so nothing is written or deleted for it.
 	 *
 	 * @param int          $product_id Product id.
 	 * @param string       $key        Meta key.
 	 * @param array<mixed> $value      Value.
 	 */
 	private static function put( int $product_id, string $key, array $value ): void {
+		if ( $product_id < 1 ) {
+			return;
+		}
 		if ( array() === $value ) {
 			delete_post_meta( $product_id, $key );
 			return;
