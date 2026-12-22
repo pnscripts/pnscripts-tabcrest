@@ -245,7 +245,7 @@ final class YikesImporter {
 	 *
 	 * @param int $cursor Last id.
 	 * @param int $limit  Limit.
-	 * @return list<int>
+	 * @return list<int<1, max>>
 	 */
 	private function product_ids_after( int $cursor, int $limit ): array {
 		return $this->ids_with_meta( self::META_PRODUCT, $cursor, $limit );
@@ -257,7 +257,7 @@ final class YikesImporter {
 	 * @param string $meta_key Meta key.
 	 * @param int    $cursor   Last id.
 	 * @param int    $limit    Limit.
-	 * @return list<int>
+	 * @return list<int<1, max>>
 	 */
 	private function ids_with_meta( string $meta_key, int $cursor, int $limit ): array {
 		global $wpdb;
@@ -271,7 +271,14 @@ final class YikesImporter {
 				$limit
 			)
 		);
-		return array_values( array_map( 'intval', is_array( $ids ) ? $ids : array() ) );
+		$out = array();
+		foreach ( is_array( $ids ) ? $ids : array() as $id ) {
+			$id = (int) $id;
+			if ( $id > 0 ) {
+				$out[] = $id;
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -367,7 +374,7 @@ final class YikesImporter {
 	/**
 	 * Replace the imported tabs of a product, keeping tabs created in this plugin.
 	 *
-	 * @param int                        $product_id      Product id.
+	 * @param int<1, max>                $product_id      Product id.
 	 * @param list<array<string, mixed>> $imported        Imported tabs (already normalised).
 	 * @param list<string>               $hidden_defaults Default tabs YIKES replaced.
 	 * @param string                     $hash            Source hash.
